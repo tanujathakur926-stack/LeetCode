@@ -1,42 +1,56 @@
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int val;
- *     TreeNode *left;
- *     TreeNode *right;
- *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
- *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
- *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
- * };
- */
+
 class Solution {
 public:
-    void preorder(TreeNode*root,vector<int>&v){
-        if(root==NULL){
-            return ;
-        }
-        preorder(root->left,v);
-        v.push_back(root->val);
-        preorder(root->right,v);   
-    }
     bool findTarget(TreeNode* root, int k) {
-        vector<int>v;
-        preorder(root,v);
-        
-        unordered_set<int> st;
+        stack<TreeNode*> s1, s2;
 
-    for(int i = 0; i < v.size(); i++) {
-        int rem = k - v[i];
+        TreeNode* curr1 = root;
+        TreeNode* curr2 = root;
 
-        if(st.find(rem) != st.end()) {
-            return true;
+        // Initialize ascending iterator
+        while(curr1 != NULL) {
+            s1.push(curr1);
+            curr1 = curr1->left;
         }
 
-        st.insert(v[i]);
-    }
+        // Initialize descending iterator
+        while(curr2 != NULL) {
+            s2.push(curr2);
+            curr2 = curr2->right;
+        }
 
-    return false;
-        
-        
+        while(!s1.empty() && !s2.empty()) {
+            TreeNode* a = s1.top();
+            TreeNode* b = s2.top();
+
+            if(a == b) return false;
+
+            int sum = a->val + b->val;
+
+            if(sum == k) return true;
+
+            if(sum < k) {
+                // Move ascending iterator forward
+                s1.pop();
+                curr1 = a->right;
+
+                while(curr1 != NULL) {
+                    s1.push(curr1);
+                    curr1 = curr1->left;
+                }
+            }
+            else {
+                // Move descending iterator backward
+                s2.pop();
+                curr2 = b->left;
+
+                while(curr2 != NULL) {
+                    s2.push(curr2);
+                    curr2 = curr2->right;
+                }
+            }
+        }
+
+        return false;
     }
 };
